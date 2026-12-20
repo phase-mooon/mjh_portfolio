@@ -1,0 +1,571 @@
+/* =============================================================
+   MOON JIHYEON Portfolio — myStyle.css
+
+   ※ 크기 단위 rem 안내
+     1rem = 16px 기준. (예: 1.5rem = 24px, 5rem = 80px)
+     화면 폭이 1300px보다 넓으면 1rem이 화면 폭에 맞춰 같이 커지고 작아짐
+       → 1920px 화면에서 피그마와 똑같은 크기 (1rem = 16px)
+       → 1440px(맥북)에서는 전체가 75% 크기 (1rem = 12px)
+     1300px 이하에서는 반응형 배치로 바뀜 (태블릿 1rem = 13px, 모바일 16px)
+
+   목차
+   0. 디자인 값 (색 / 크기 / 간격) ← 여기만 바꾸면 전체에 반영
+   1. 기본 설정
+   2. 공통 레이아웃 (컨테이너, 페이지 전체 구조)
+   3. 헤더
+   4. Work — 카드 그리드
+   5. JiHyeon — 프로필 카드
+   6. 푸터
+   7. 작품 상세 팝업 (Work-n)
+   8. 반응형 — 태블릿 (1300px 이하)
+   9. 반응형 — 모바일 (700px 이하)
+   ============================================================= */
+
+
+/* -------------------------------------------------------------
+   0. 디자인 값
+   피그마 기준: 화면 1920 / 콘텐츠 1280 / 12컬럼 (70 + 간격 40)
+   ------------------------------------------------------------- */
+:root {
+  /* 색 */
+  --c-bg: #000000;
+  --c-blue: #34B1FF;
+  --c-yellow: #FFE000;
+  --c-white: #FFFFFF;
+  --c-card: #009DFF;      /* JiHyeon 프로필 카드 배경 */
+
+  /* 폰트 */
+  --font: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 레이아웃 */
+  --content-w: 80rem;   /* 콘텐츠 최대 폭 (12컬럼) */
+  --gutter: 2.5rem;        /* 컬럼 간격 */
+  --side: 2.5rem;          /* 화면이 좁아졌을 때 좌우 최소 여백 */
+  --header-h: 5rem;      /* 헤더 높이 */
+  --section-gap: 7.5rem;  /* 헤더 ↔ 콘텐츠 ↔ 푸터 간격 */
+  --row-gap: 7.5rem;      /* 카드 줄 사이 간격 */
+}
+
+
+/* -------------------------------------------------------------
+   1. 기본 설정
+   ------------------------------------------------------------- */
+/* 전체 크기 기준 (rem)
+   - 1300px 이하: 태블릿 13px / 모바일 16px (8, 9번 참고)
+   - 1300px 초과: 화면 폭 ÷ 120 → 1920px에서 16px, 1440px에서 12px
+     → 피그마 1920 디자인을 화면 크기에 맞춰 비율 그대로 줄여서 보여줌 */
+html { font-size: 16px; }
+@media (min-width: 1301px) {
+  html { font-size: calc(100vw / 120); }
+}
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-blue);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, iframe, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* 키보드로 이동할 때만 보이는 포커스 표시 */
+:focus-visible { outline: 2px solid var(--c-yellow); outline-offset: 0.1875rem; }
+
+/* 팝업이 열려 있을 때 뒤쪽 페이지 스크롤 막기 */
+body.is-locked { overflow: hidden; }
+
+
+/* -------------------------------------------------------------
+   2. 공통 레이아웃
+   - body를 세로 flex로 만들고 main이 남는 높이를 채움
+     → 내용이 짧아도 푸터는 항상 화면 맨 아래
+   ------------------------------------------------------------- */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.site-main { flex: 1; }
+
+.container {
+  width: 100%;
+  max-width: calc(var(--content-w) + var(--side) * 2);
+  margin: 0 auto;
+  padding: 0 var(--side);
+}
+
+.page { padding: var(--section-gap) 0; }
+.page[hidden] { display: none; }
+
+
+/* -------------------------------------------------------------
+   3. 헤더
+   ------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--c-bg);
+}
+
+.header-inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.9375rem;   /* 피그마 헤더 위쪽 여백 15 */
+}
+
+.logo { color: var(--c-blue); transition: color .2s; }
+.logo-svg { width: 6.5rem; height: 1.5rem; }
+
+.nav { display: flex; gap: 5.4375rem; }
+
+.nav-link {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: color .2s;
+}
+
+/* 마우스를 올리면 노란색 (로고 + 메뉴) */
+.logo:hover,
+.nav-link:hover { color: var(--c-yellow); }
+
+
+/* -------------------------------------------------------------
+   4. Work — 카드 그리드 (3열 · 각 4컬럼)
+   ------------------------------------------------------------- */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: var(--gutter);
+  row-gap: var(--row-gap);
+}
+
+/* 피그마 Work Card 컴포넌트 그대로
+   썸네일 500 → 간격 12 → 제목(39) → 간격 5 → 날짜(32) → 6 → 파란 선 1
+   = 카드 전체 높이 595 */
+.work-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;                     /* 썸네일 ↔ 글자 12px */
+  width: 100%;
+  padding-bottom: 0.375rem;         /* 날짜 ↔ 파란 선 6px */
+  border-bottom: 1px solid var(--c-blue);
+  text-align: left;
+}
+
+.work-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 5;          /* 400 × 500 */
+  overflow: hidden;
+  /* 배경 없음 → 투명한 PNG 썸네일도 피그마처럼 검은 바탕 위에 보임 */
+}
+.work-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease, opacity .3s;
+}
+.work-card:hover .work-thumb img { transform: scale(1.03); }
+
+.work-caption { display: flex; flex-direction: column; gap: 0.3125rem; }
+.work-title { font-size: 1.625rem;  font-weight: 700; line-height: 1.5; }    /* 26px · 줄높이 39px */
+.work-date  { font-size: 1.3125rem; font-weight: 400; line-height: 1.524; }  /* 21px · 줄높이 32px */
+
+
+/* -------------------------------------------------------------
+   5. JiHyeon — 프로필 카드
+   피그마 Profile Card 기준 (폭 465, 1rem = 16px일 때 px 값 그대로)
+     로고 → 이름 → 분야 비율 → Contact → Life Motto → Experience → Education
+   ------------------------------------------------------------- */
+.page-contact .container { display: flex; justify-content: center; }
+.page-contact { padding: 6.5rem 0; }        /* 헤더 ↔ 카드 ↔ 푸터 104 (피그마) */
+
+.profile-card {
+  width: 29.0625rem;                       /* 465 */
+  max-width: 100%;
+  padding: 4.25rem 1.6875rem 4.25rem 2.25rem;     /* 위 68 · 오른쪽 27 · 아래 68 · 왼쪽 36 */
+  background-color: var(--c-card);
+  color: var(--c-white);
+}
+
+/* MOON 로고 (노랑) */
+.profile-logo {
+  width: 22.3125rem;                       /* 357 */
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 357 / 82;
+  margin: 0 0 3.25rem 1.125rem;            /* 아래 이름까지 52 */
+  color: var(--c-yellow);
+}
+
+/* 노란 제목 줄: 이름 / Contact / Life Motto / Experience / Education
+   글자 21 Bold + 아래 노란 선 2px */
+.profile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 0;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--c-yellow);
+  color: var(--c-yellow);
+  font-size: 1.3125rem;                    /* 21 */
+  font-weight: 700;
+  line-height: 1.524;
+}
+
+/* 구역 사이 간격 (피그마 위치 그대로) */
+.profile-section.is-contact    { margin-top: 2rem; }      /* 32 */
+.profile-section.is-motto      { margin-top: 3.0625rem; } /* 49 */
+.profile-section.is-experience { margin-top: 3.0625rem; } /* 49 */
+.profile-section.is-education  { margin-top: 3.5625rem; } /* 57 */
+
+/* 한 줄짜리 항목 (분야 비율, Contact): 높이 62, 사이 점선 */
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.875rem;                    /* 62 */
+  border-bottom: 1px dashed var(--c-white);
+  font-size: 1.5rem;                       /* 24 */
+}
+.profile-row:last-child { border-bottom: 0; }
+.profile-row .label { font-weight: 600; white-space: nowrap; }
+.profile-row .value { font-weight: 300; text-align: right; word-break: break-all; }
+
+/* 카드 안 링크: 마우스 올리면 노랑 */
+.profile-card a { transition: color .2s; }
+.profile-card a:hover { color: var(--c-yellow); }
+
+/* Life Motto */
+.profile-quote {
+  margin: 0.625rem 0 0;
+  padding-bottom: 0.5625rem;
+  border-bottom: 1px dashed var(--c-white);
+}
+.profile-quote p {
+  font-size: 1.5rem;                       /* 24 SemiBold */
+  font-weight: 600;
+  line-height: 2.4375rem;                  /* 39 */
+}
+.profile-quote cite {
+  display: block;
+  font-style: normal;
+  font-size: 1.125rem;                     /* 18 */
+  line-height: 2.4375rem;
+}
+.profile-text {
+  margin-top: 1.125rem;
+  font-size: 1.125rem;                     /* 18 */
+  line-height: 2rem;                       /* 32 */
+}
+
+/* Experience: 회사 · 하는 일 (왼쪽) / 기간 (오른쪽) */
+.profile-exp {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 0 1rem;
+  border-bottom: 1px dashed var(--c-white);
+}
+.profile-exp:last-child { border-bottom: 2px solid var(--c-white); }
+.profile-exp strong {
+  display: block;
+  font-size: 1.5rem;                       /* 24 SemiBold */
+  font-weight: 600;
+  line-height: 2.25rem;
+}
+.profile-exp span {
+  display: block;
+  font-size: 1.125rem;                     /* 18 */
+  line-height: 1.75rem;
+}
+.profile-exp time {
+  flex-shrink: 0;
+  font-size: 1.125rem;                     /* 18 SemiBold */
+  font-weight: 600;
+  line-height: 2.25rem;
+}
+
+/* Education */
+.profile-edu {
+  margin-top: 0.625rem;
+  font-size: 1.125rem;                     /* 18 */
+  line-height: 2rem;                       /* 32 */
+}
+
+
+/* -------------------------------------------------------------
+   6. 푸터
+   ------------------------------------------------------------- */
+.site-footer { }   /* 선 없음 (피그마 수정 반영) */
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding-top: 4rem;
+  padding-bottom: 6rem;
+  font-size: 1.125rem;
+}
+.footer-inner a:hover { color: var(--c-white); }
+
+
+/* -------------------------------------------------------------
+   7. 작품 상세 팝업 (Work-n)
+   구조:  .detail (헤더 아래 전체를 덮는 층 · 이 층 전체가 스크롤)
+            └ .detail-window  (파란 테두리 창 · 내용만큼 아래로 길어짐)
+                 ├ .detail-bar   (X 버튼 · 스크롤해도 화면 위에 붙어 있음)
+                 └ .detail-body
+                      ├ .detail-media  사진 8컬럼
+                      └ .detail-info   설명 4컬럼 (왼쪽 세로선이 사진 끝까지)
+   ------------------------------------------------------------- */
+/* 헤더 바로 아래부터 화면을 덮음 → 헤더 메뉴는 팝업이 열려 있어도 누를 수 있음 */
+.detail {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  z-index: 100;
+  overflow-y: auto;                 /* 창 전체가 아래로 길게 스크롤 */
+  overscroll-behavior: contain;
+  padding: 2.5rem var(--side) 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-blue) transparent;
+}
+.detail[hidden] { display: none; }
+.detail::-webkit-scrollbar { width: 0.375rem; }
+.detail::-webkit-scrollbar-thumb { background: var(--c-blue); }
+
+/* 팝업 맨 아래 푸터 (페이지 푸터를 복사해서 붙인 것)
+   팝업과 푸터 사이 간격 = 피그마 Work-n 화면처럼 240px */
+.detail-footer {
+  position: relative;
+  margin: calc(var(--section-gap) * 2) calc(var(--side) * -1) 0;
+}
+
+/* 뒤 배경 — 완전히 검게 덮음 (창 바깥을 누르면 닫힘) */
+.detail-backdrop {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  background: var(--c-bg);
+}
+
+.detail-window {
+  position: relative;
+  width: 100%;
+  max-width: var(--content-w);
+  margin: 0 auto;
+  background: var(--c-bg);
+  border: 1px solid var(--c-blue);
+  border-top: 0;                    /* 위쪽 선은 상단 바가 그림 */
+  animation: detail-in .25s ease;
+}
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 상단 바 — 스크롤하면 화면 위(헤더 바로 아래)에 붙음 */
+.detail-bar {
+  position: sticky;
+  top: -2.5rem;                       /* 위쪽 여백(40px)을 지나 헤더 바로 밑에 붙음 */
+  z-index: 2;
+  margin: 0 -1px;                  /* 창 테두리 위까지 덮어서 네 변 모두 파란 선 */
+  border: 1px solid var(--c-blue);  /* 붙어 있을 때도 위쪽 선이 보이도록 바 자체에 테두리 */
+  background: var(--c-bg);
+  height: 3.75rem;                  /* 60px = 위 선 1 + 바 59 (피그마) */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;        /* X 버튼만 오른쪽에 */
+  padding: 0 1.25rem;
+}
+.detail-close { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; margin-right: -0.6875rem; transition: color .2s; }
+.detail-close svg { width: 1.375rem; height: 1.375rem; }
+.detail-close:hover { color: var(--c-yellow); }   /* 마우스를 올리면 노란색 */
+
+/* 내용: 사진 8컬럼 | 설명 4컬럼 — 내용만큼 아래로 쭉 길어짐 */
+.detail-body {
+  display: grid;
+  grid-template-columns: 840fr 440fr;   /* 840 + (40 + 400) = 1280 */
+  align-items: stretch;                 /* 두 칸 높이를 같게 → 세로선이 끝까지 */
+}
+
+/* 사진 칸 */
+.detail-media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+.detail-media img { width: 100%; height: auto; background: #111; }
+/* 작품 목록에서 height를 정한 사진: 그 비율로 가운데만 보여줌 (피그마의 크롭과 같음) */
+.detail-media img.is-cropped { object-fit: cover; object-position: center; }
+
+/* 유튜브 영상 (16:9) */
+.detail-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  overflow: hidden;
+  cursor: pointer;
+}
+.detail-video img { width: 100%; height: 100%; object-fit: cover; transition: filter .3s; }
+.detail-video iframe { width: 100%; height: 100%; border: 0; }
+
+/* 가운데 빨간 재생 버튼 */
+.detail-video-play {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 6rem;                      /* 96px */
+  transform: translate(-50%, -50%);
+  transition: transform .25s ease;
+}
+.detail-video-play svg { width: 100%; height: auto; }
+.detail-video:hover img { filter: brightness(.8); }
+.detail-video:hover .detail-video-play { transform: translate(-50%, -50%) scale(1.08); }
+
+/* 설명 칸 — 왼쪽 1px 파란 세로선 */
+.detail-info {
+  border-left: 1px solid var(--c-blue);
+  padding: 2rem 2.5rem 3rem;
+}
+.detail-title    { font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
+.detail-category { margin-top: 0.75rem; font-size: 1.125rem; white-space: pre-wrap; }
+.detail-meta     { margin-top: 3rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 1rem; }
+.detail-desc     { margin-top: 3rem; font-size: 1rem; line-height: 1.7; word-break: keep-all; }
+.detail-desc p + p { margin-top: 1.7em; }
+.detail-window:focus { outline: none; }
+
+/* '더보기' 버튼 — 데스크톱에서는 숨김 (모바일 9번 참고) */
+.detail-more { display: none; }
+
+/* 스크롤바 (얇은 파란색) */
+
+
+/* -------------------------------------------------------------
+   8. 반응형 — 태블릿 (1300px 이하)
+   여기서부터 비율 축소 대신 반응형 배치
+   · 1300~1000px: 3열 유지, 전체 크기 약 80%
+   · 1000~700px : 카드 2열, 상세 팝업은 사진 3 : 설명 2
+   ------------------------------------------------------------- */
+@media (max-width: 1300px) {
+  html { font-size: 13px; }          /* 전체 크기 약 80% (1rem = 13px) */
+  :root {
+    --section-gap: 5rem;
+    --row-gap: 5rem;
+    --gutter: 2rem;
+  }
+  .nav { gap: 3rem; }
+}
+
+/* 1000px 이하: 카드 2열, 상세 팝업은 사진 3 : 설명 2 */
+@media (max-width: 1000px) {
+  .work-grid { grid-template-columns: repeat(2, 1fr); }
+  .detail-body { grid-template-columns: 3fr 2fr; }
+  .detail-info { padding: 1.75rem 1.75rem 2.5rem; }
+}
+
+
+/* -------------------------------------------------------------
+   9. 반응형 — 모바일 (700px 이하)
+   - 카드 1열
+   - 상세 팝업은 화면 전체를 덮고, 상단 바(제목 + X)만 고정
+   - 사진/설명을 한 칸으로 합쳐 하나의 스크롤로: 설명 → 사진 순
+   ------------------------------------------------------------- */
+@media (max-width: 700px) {
+  html { font-size: 16px; }          /* 모바일은 1rem = 16px */
+  :root {
+    --side: 1.25rem;
+    --header-h: 3.75rem;
+    --section-gap: 3rem;
+    --row-gap: 3.5rem;
+  }
+
+  /* 헤더 */
+  .header-inner { padding-top: 0; }
+  .logo-svg { width: 5.4375rem; height: 1.25rem; }
+  .nav { gap: 1.75rem; }
+  .nav-link { font-size: 1.125rem; }
+
+  /* 카드 */
+  .work-grid { grid-template-columns: 1fr; }
+  .work-title { font-size: 1.375rem; }
+  .work-date  { font-size: 1.0625rem; }
+
+  /* 프로필 카드 */
+  .page-contact { padding: var(--section-gap) 0; }
+  .profile-card { padding: 3rem 1.25rem 2.5rem; }
+  .profile-logo { margin: 0 auto 2.25rem; }
+  .profile-head { font-size: 1.0625rem; }
+  .profile-row { font-size: 1.0625rem; min-height: 3.125rem; }
+  .profile-quote p { font-size: 1.1875rem; line-height: 1.9rem; }
+  .profile-quote cite, .profile-text { font-size: 0.9375rem; line-height: 1.75rem; }
+  .profile-exp strong { font-size: 1.1875rem; line-height: 1.9rem; }
+  .profile-exp { flex-direction: column; gap: 0.125rem; }   /* 모바일: 기간을 하는 일 아래로 */
+  .profile-exp span, .profile-exp time { font-size: 0.9375rem; line-height: 1.6rem; }
+  .profile-edu { font-size: 0.9375rem; line-height: 1.75rem; }
+  .profile-section.is-contact, .profile-section.is-motto,
+  .profile-section.is-experience, .profile-section.is-education { margin-top: 2.25rem; }
+
+  /* 푸터 */
+  .footer-inner { padding-top: 2.5rem; padding-bottom: 3.5rem; font-size: 0.875rem; gap: 0.375rem; }
+
+  /* 상세 팝업: 전체 화면 */
+  .detail, .detail-backdrop { inset: 0; }
+  .detail { padding: 0; }
+  .detail-footer { margin: 0; }
+  .detail-bar { top: 0; margin: 0; border-width: 0 0 1px; }
+  .detail-window { max-width: none; border: 0; }
+  .detail-bar { height: 3.5rem; padding: 0 1rem; }
+
+  /* 사진 + 설명을 세로 한 줄로 */
+  .detail-body { display: flex; flex-direction: column; }
+  .detail-info  { order: 1; border-left: 0; border-bottom: 1px solid var(--c-blue); padding: 1.5rem 1.25rem 2rem; }
+  .detail-media { order: 2; gap: 0.75rem; padding-bottom: 2.5rem; }
+  .detail-title { font-size: 1.5rem; }
+  .detail-category { font-size: 1rem; margin-top: 0.5rem; }
+  .detail-meta, .detail-desc { margin-top: 1.75rem; font-size: 0.9375rem; }
+
+  /* 설명은 6줄만 보여주고 '더보기'로 펼침 → 사진이 너무 아래로 밀리지 않게 */
+  .detail-desc:not(.is-open) {
+    max-height: calc(1.7em * 6);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+            mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .detail-more {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--c-yellow);
+  }
+  .detail-more[hidden] { display: none; }
+  /* 모바일에서는 작게 배치한 사진도 꽉 차게 */
+  .detail-media .is-sized { width: 100% !important; }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자 */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
